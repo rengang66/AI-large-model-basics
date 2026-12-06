@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>深度学习培训总体介绍</title>
+    <meta name="description" content="深度学习培训系列总览：按基础理论、算法与模型、神经网络类型、框架与工具、优化技术、评估与应用六个模块，系统整理 01 至 30 号培训材料清单，并给出推荐学习路径与学习建议。">
+    <meta name="author" content="AI技术专栏">
+    <!-- V1.0：将手写目录改为统一目录与模块清单，按“体系—清单—路径—建议—总结”重组，材料名与目录实际文件一一对应 -->
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
+            --text: #1f2937;
+            --text-light: #4b5563;
+            --text-muted: #6b7280;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.75;
+            color: var(--text);
+            margin: 0;
+            padding: 0 20px 60px;
+            background-color: var(--bg);
+        }
+
+        /* 页面头部：标题与文档元信息 */
+        .page-header {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 0 28px;
+            text-align: center;
+        }
+
+        .article-title {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin: 0 0 12px;
+            color: #111827;
+        }
+
+        .article-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* 目录 */
+        .toc {
+            max-width: 860px;
+            margin: 0 auto 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 28px;
+        }
+
+        .toc-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin: 0 0 14px;
+            text-transform: uppercase;
+        }
+
+        .toc ol {
+            list-style: none;
+            counter-reset: toc;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 24px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toc li {
+            counter-increment: toc;
+        }
+
+        .toc a {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 6px 0;
+            color: var(--text-light);
+            text-decoration: none;
+            border-bottom: 1px dashed transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .toc a::before {
+            content: counter(toc, decimal-leading-zero);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .toc a:hover {
+            color: var(--primary-dark);
+            border-color: var(--border);
+        }
+
+        /* 正文容器 */
+        .article-content {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .article-content section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px 36px;
+            margin-bottom: 24px;
+        }
+
+        .article-content h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            color: var(--primary-dark);
+            margin: 0 0 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .article-content h3 {
+            font-size: 17px;
+            color: var(--text);
+            margin: 28px 0 12px;
+        }
+
+        .article-content section > h3:first-of-type {
+            margin-top: 0;
+        }
+
+        p {
+            margin: 0 0 14px;
+            text-align: justify;
+            color: var(--text-light);
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 高亮块 */
+        .highlight {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 0 8px 8px 0;
+            padding: 16px 20px;
+            margin: 18px 0 0;
+            color: #78350f;
+        }
+
+        .highlight p,
+        .highlight strong,
+        .highlight li {
+            color: #78350f;
+        }
+
+        .highlight p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        /* 通用列表 */
+        ul.styled {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+        }
+
+        ul.styled > li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ul.styled > li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.68em;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        ul.styled > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ul.styled strong {
+            color: var(--text);
+        }
+
+        /* 时间轴 */
+        .timeline {
+            list-style: none;
+            margin: 20px 0 0;
+            padding: 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--border) 100%);
+        }
+
+        .timeline li {
+            position: relative;
+            padding-left: 34px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        .timeline li:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline li::before {
+            content: '';
+            position: absolute;
+            left: 1px;
+            top: 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 3px solid var(--primary);
+        }
+
+        .timeline strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        /* 步骤列表 */
+        ol.steps {
+            counter-reset: step;
+            list-style: none;
+            margin: 18px 0 0;
+            padding: 0;
+        }
+
+        ol.steps > li {
+            counter-increment: step;
+            position: relative;
+            padding: 14px 18px 14px 58px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ol.steps > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ol.steps > li::before {
+            content: counter(step);
+            position: absolute;
+            left: 18px;
+            top: 14px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        ol.steps strong {
+            color: var(--text);
+        }
+
+        /* 并列卡片 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .card-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: var(--primary-dark);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 14.5px;
+        }
+
+        .card.wide {
+            grid-column: 1 / -1;
+        }
+
+        .card ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+            color: var(--text-light);
+        }
+
+        .card li {
+            margin-bottom: 6px;
+            font-size: 14.5px;
+        }
+
+        .card li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 公式：原文 LaTeX 已改写为 Unicode 纯文本 */
+        .formula {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            text-align: center;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 15.5px;
+            color: var(--text);
+            overflow-x: auto;
+        }
+
+        /* 代码块 */
+        pre {
+            background: #1f2937;
+            color: #e5e7eb;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin: 14px 0;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        pre code {
+            font-family: Consolas, Monaco, 'Andale Mono', 'Courier New', monospace;
+            font-size: 13.5px;
+            white-space: pre;
+        }
+
+        /* 对比表格 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            min-width: 520px;
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-light);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 结构示意图 */
+        .ascii {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin: 16px 0;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Andale Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text);
+            white-space: pre;
+        }
+
+        /* 参考资料 */
+        .reference ol {
+            margin: 14px 0 0;
+            padding-left: 20px;
+            color: var(--text-light);
+        }
+
+        .reference li {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .reference li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 案例卡片 */
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .case-study {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .case-study h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #065f46;
+        }
+
+        .case-study ul {
+            margin: 0;
+            padding-left: 18px;
+            color: #134e4a;
+        }
+
+        .case-study li {
+            margin-bottom: 6px;
+            font-size: 14.5px;
+        }
+
+        .case-study li:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1px solid #dbeafe;
+        }
+
+        .page-footer {
+            max-width: 860px;
+            margin: 8px auto 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .article-title {
+                font-size: 23px;
+            }
+
+            .toc ol,
+            .card-grid,
+            .card-grid.cols-3,
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toc,
+            .article-content section {
+                padding: 22px 20px;
+            }
+
+            .article-content h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <h1 class="article-title">深度学习培训总体介绍</h1>
+        <p class="article-meta">培训材料体系与学习路径 · AI技术专栏 · 文档版本 V1.0</p>
+    </header>
+
+    <nav class="toc" aria-label="文章目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+            <li><a href="#intro">引言</a></li>
+            <li><a href="#structure">培训体系结构</a></li>
+            <li><a href="#module-basics">模块一：基础理论</a></li>
+            <li><a href="#module-algorithms">模块二：算法与模型</a></li>
+            <li><a href="#module-networks">模块三：神经网络类型</a></li>
+            <li><a href="#module-frameworks">模块四：框架与工具</a></li>
+            <li><a href="#module-optimization">模块五：优化技术</a></li>
+            <li><a href="#module-evaluation">模块六：评估与应用</a></li>
+            <li><a href="#path">推荐学习路径</a></li>
+            <li><a href="#tips">学习建议</a></li>
+            <li><a href="#summary">总结</a></li>
+        </ol>
+    </nav>
+
+    <main class="article-content">
+        <section id="intro">
+            <h2><span class="section-num">01</span>引言</h2>
+            <p>深度学习是机器学习领域的一个重要分支，近年来在学术界和工业界均取得了显著进展。本培训系列全面介绍深度学习的理论基础、核心概念、常用算法、实践应用以及前沿发展，旨在帮助学习者系统掌握深度学习技术，并能够将其应用于实际问题解决。</p>
+            <p>深度学习的核心在于通过多层神经网络结构，自动从原始数据中学习和提取复杂特征，无需人工特征工程，大大提高了模型在复杂任务上的表现能力。随着计算能力的提升、大数据的普及以及算法的优化，深度学习在图像识别、语音识别、自然语言处理等复杂任务中展现出更高的准确性和更强的泛化能力，成为推动人工智能技术发展的关键力量。</p>
+            <div class="highlight">
+                <strong>体系设计：</strong>本培训从基本概念与发展背景出发，逐步深入到神经网络的结构与工作原理，再到各种类型的神经网络及其应用场景，最后涵盖框架工具、优化技术以及实际应用案例。整体循序渐进、理论与实践结合，既有扎实的理论基础，也有丰富的应用实例，为学习者提供了一条完整的学习路径。
+            </div>
+            <p>为便于按图索骥，下文先给出六模块的体系结构与材料编号对照，再逐模块列出来 30 份材料的名称与要点，随后给出推荐学习路径与学习建议。</p>
+        </section>
+
+        <section id="structure">
+            <h2><span class="section-num">02</span>培训体系结构</h2>
+            <p>整个系列共 30 份材料，按认知顺序划分为六个模块：先建立概念，再理解算法与网络结构，然后进入工程工具与训练技术，最后以评估和行业应用收口。</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>模块</th>
+                            <th>编号范围</th>
+                            <th>材料数</th>
+                            <th>核心内容</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>基础理论</td>
+                            <td>01–05</td>
+                            <td>5</td>
+                            <td>概念、定义、与机器学习的对比、关键术语、数学与工作原理</td>
+                        </tr>
+                        <tr>
+                            <td>算法与模型</td>
+                            <td>06–10</td>
+                            <td>5</td>
+                            <td>常用算法、神经元模型、神经网络基本概念、结构、工作原理</td>
+                        </tr>
+                        <tr>
+                            <td>神经网络类型</td>
+                            <td>11–20</td>
+                            <td>10</td>
+                            <td>类型总览，以及 FNN、CNN、RNN、LSTM、GRU、GAN、GNN、ANN、Recursive NN</td>
+                        </tr>
+                        <tr>
+                            <td>框架与工具</td>
+                            <td>21–22</td>
+                            <td>2</td>
+                            <td>PyTorch 与 TensorFlow 的核心功能、架构与实践</td>
+                        </tr>
+                        <tr>
+                            <td>优化技术</td>
+                            <td>23–28</td>
+                            <td>6</td>
+                            <td>优化算法、激活函数、损失函数、正则化、批量归一化、超参数调优</td>
+                        </tr>
+                        <tr>
+                            <td>评估与应用</td>
+                            <td>29–30</td>
+                            <td>2</td>
+                            <td>模型评估与验证指标，以及各行业典型应用案例</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>这一编排有两条隐含主线：横向由“概念—结构—类型”建立模型直觉，纵向由“框架—优化—评估”形成工程闭环。两条线在 29、30 两份材料处汇合，落到“怎么判断模型好不好”和“能解决什么问题”。</p>
+        </section>
+
+        <section id="module-basics">
+            <h2><span class="section-num">03</span>模块一：基础理论（01–05）</h2>
+            <p>本模块回答“深度学习是什么、从哪来、与机器学习差在哪、靠什么算”。建议按顺序阅读，不要跳读 05，因为其中的数学基础是后续所有章节的前提。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>01-深度学习概述：介绍深度学习的基本概念和发展背景</h3>
+                    <p>介绍深度学习的起源、发展历程和基本概念，分析深度学习与传统机器学习的区别，探讨其主要特点和应用领域。</p>
+                </article>
+                <article class="card">
+                    <h3>02-深度学习的定义：明确深度学习的核心定义及其特点</h3>
+                    <p>阐述深度学习的定义和核心思想，分析深度学习的五大支柱技术，探讨其优势与局限性。</p>
+                </article>
+                <article class="card">
+                    <h3>03-深度学习与机器学习的对比：分析深度学习与传统机器学习的异同</h3>
+                    <p>比较两者在特征提取、可解释性等方面的差异，分析各自的适用场景和选择依据，探讨深度学习如何弥补传统机器学习的不足。</p>
+                </article>
+                <article class="card">
+                    <h3>04-深度学习的基本概念：涵盖深度学习中的关键术语和原理</h3>
+                    <p>解释核心术语和基本原理，介绍关键组成部分和工作机制，为后续学习奠定理论基础。</p>
+                </article>
+                <article class="card wide">
+                    <h3>05-深度学习的原理：探讨深度学习的工作原理和数学基础</h3>
+                    <p>深入探讨数学基础和工作原理，分析前向传播、反向传播等核心算法，解释深度学习如何通过优化实现模型训练。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="module-algorithms">
+            <h2><span class="section-num">04</span>模块二：算法与模型（06–10）</h2>
+            <p>本模块从“有哪些算法”过渡到“网络由什么组成、怎么算”。其中 07 到 09 是理解后续所有网络类型的最小知识集。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>06-常用深度学习算法：列举并简要说明常见的深度学习算法</h3>
+                    <p>全面介绍常用算法及其特点，分析不同算法的适用场景和优缺点，为实际应用提供算法选择指导。</p>
+                </article>
+                <article class="card">
+                    <h3>07-神经元模型：介绍神经网络中神经元的结构和功能</h3>
+                    <p>解析神经网络的基本单元——神经元，介绍其工作机制和数学模型，解释神经元如何构成复杂的神经网络。</p>
+                </article>
+                <article class="card">
+                    <h3>08-神经网络的基本概念：解释神经网络中的核心术语和机制</h3>
+                    <p>系统介绍神经网络的核心概念和术语，解释工作机制和信息传递过程，为理解复杂网络结构打下基础。</p>
+                </article>
+                <article class="card">
+                    <h3>09-神经网络的结构：描述神经网络的层次化组成和设计</h3>
+                    <p>介绍层次化结构，分析不同层的作用和设计原则，探讨网络结构对性能的影响。</p>
+                </article>
+                <article class="card wide">
+                    <h3>10-神经网络的工作原理：分析神经网络如何学习和推理</h3>
+                    <p>深入分析学习和推理过程，解释训练机制和预测原理，探讨如何优化神经网络的学习效果。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="module-networks">
+            <h2><span class="section-num">05</span>模块三：神经网络类型（11–20）</h2>
+            <p>本模块是系列中分量最重的一段，共 10 份材料。建议先读 11 建立类型总览，再按任务域选择分支：图像看 CNN，序列看 RNN、LSTM、GRU，生成看 GAN，图数据看 GNN，结构对比看 FNN、ANN 与 Recursive NN。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>11-神经网络的类型：概述不同类型的神经网络及其应用场景</h3>
+                    <p>概述各种类型的神经网络，分析不同类型网络的特点和适用场景，为实际问题提供网络选择指导。</p>
+                </article>
+                <article class="card">
+                    <h3>12-前馈神经网络（FNN）：介绍FNN的结构和工作原理</h3>
+                    <p>介绍前馈神经网络的结构和特点，分析其工作原理和信息传递过程，探讨 FNN 在实际问题中的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>13-卷积神经网络（CNN）：探讨CNN在图像处理中的应用和优势</h3>
+                    <p>探讨卷积神经网络的结构和原理，分析 CNN 在图像处理中的优势和特点，介绍其在计算机视觉领域的典型应用。</p>
+                </article>
+                <article class="card">
+                    <h3>14-循环神经网络（RNN）：分析RNN在序列数据中的表现和特点</h3>
+                    <p>介绍循环神经网络的结构和工作原理，分析 RNN 处理序列数据的优势和局限，探讨其在自然语言处理等领域的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>15-长短期记忆网络（LSTM）：说明LSTM的结构和解决长依赖问题的能力</h3>
+                    <p>介绍 LSTM 网络的结构和特点，分析其如何解决长序列依赖问题，探讨在语音识别、机器翻译等领域的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>16-门控循环单元（GRU）：介绍GRU的简化设计和高效性能</h3>
+                    <p>介绍门控循环单元的结构和特点，分析 GRU 相比 LSTM 的简化和优势，探讨其在实际应用中的效果。</p>
+                </article>
+                <article class="card">
+                    <h3>17-生成对抗网络（GAN）：探讨GAN的生成器和判别器机制</h3>
+                    <p>探讨生成对抗网络的结构和原理，分析生成器与判别器的工作机制，介绍其在图像生成、数据增强等领域的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>18-图神经网络（GNN）：分析GNN在图数据建模中的应用</h3>
+                    <p>介绍图神经网络的结构和特点，分析 GNN 处理图结构数据的优势，探讨其在社交网络、推荐系统等领域的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>19-人工神经网络（ANN）：概述ANN的基本结构和功能</h3>
+                    <p>概述人工神经网络的基本结构和功能，分析 ANN 的设计原则和工作机制，探讨其在不同领域的应用。</p>
+                </article>
+                <article class="card">
+                    <h3>20-递归神经网络（Recursive NN）：介绍递归神经网络的特点和用途</h3>
+                    <p>介绍递归神经网络的结构和特点，分析其与循环神经网络的区别，探讨在自然语言处理中的应用。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="module-frameworks">
+            <h2><span class="section-num">06</span>模块四：框架与工具（21–22）</h2>
+            <p>本模块把前面学到的结构落到代码上。两种框架在张量计算与自动求导上思路一致，差异主要在计算图组织方式与工程生态，建议以一门为主、另一门能读懂即可。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>21-PyTorch框架：讲解PyTorch的核心功能和使用场景</h3>
+                    <p>介绍 PyTorch 的核心功能和特点，分析其优势和适用场景，提供实践应用的指导，适合快速实验与调试。</p>
+                </article>
+                <article class="card">
+                    <h3>22-TensorFlow框架：分析TensorFlow的架构和优势</h3>
+                    <p>分析 TensorFlow 的架构和特点，探讨其优势和应用场景，提供实践应用的指导，适合工程化部署与生产链路。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="module-optimization">
+            <h2><span class="section-num">07</span>模块五：优化技术（23–28）</h2>
+            <p>本模块解决“模型为什么训得动、训得稳、不过拟合”。六份材料分别对应优化器、激活函数、损失函数、正则化、归一化与超参数调优，构成一个完整训练配方。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>23-深度学习中的优化算法：探讨梯度下降等优化方法</h3>
+                    <p>探讨各类优化算法，分析梯度下降及其变体的原理和特点，提供优化算法选择的指导原则。</p>
+                </article>
+                <article class="card">
+                    <h3>24-激活函数的选择：分析不同激活函数的适用场景</h3>
+                    <p>分析各种激活函数的特点和适用场景，探讨激活函数选择对网络性能的影响，提供实用建议。</p>
+                </article>
+                <article class="card">
+                    <h3>25-损失函数的应用：说明损失函数在训练中的作用</h3>
+                    <p>介绍各种损失函数的定义和特点，分析损失函数在模型训练中的作用，提供选择的指导原则。</p>
+                </article>
+                <article class="card">
+                    <h3>26-正则化技术：介绍防止过拟合的常用方法</h3>
+                    <p>介绍权重衰减等正则化手段的机制，分析其抑制过拟合、提升泛化能力的作用，提供实践中常用的组合方式。</p>
+                </article>
+                <article class="card">
+                    <h3>27-批量归一化（Batch Normalization）：探讨其在训练中的重要性</h3>
+                    <p>说明批量归一化的计算方式，分析其对训练稳定性和收敛速度的影响，探讨在深层网络中的应用要点。</p>
+                </article>
+                <article class="card">
+                    <h3>28-深度学习中的超参数调优：分析如何优化学习率等超参数</h3>
+                    <p>介绍关键超参数，分析超参数对模型性能的影响，提供调优的策略和方法。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="module-evaluation">
+            <h2><span class="section-num">08</span>模块六：评估与应用（29–30）</h2>
+            <p>最后两份材料回答两个收尾问题：如何判断模型真的好，以及模型在真实行业里能做什么。它们既是系列的终点，也是回到实践的起点。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>29-模型评估与验证：介绍评估深度学习模型性能的指标</h3>
+                    <p>介绍准确率、精确率、召回率、F1 分数、ROC-AUC、均方误差以及 BLEU、ROUGE 等指标，分析不同指标的适用场景，提供评估与验证的实用方法。</p>
+                </article>
+                <article class="card">
+                    <h3>30-深度学习在实际问题中的应用：列举深度学习在行业中的典型应用案例</h3>
+                    <p>列举深度学习在各行业的典型应用案例，分析其如何解决实际问题，并探讨应用的未来发展趋势。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="path">
+            <h2><span class="section-num">09</span>推荐学习路径</h2>
+            <p>若时间充裕，按编号顺序通读即可；若需要快速建立可用能力，可以按下面的五段式路径推进，每段结束时给自己一个可验证的小产出。</p>
+            <ol class="steps">
+                <li><strong>建立概念：</strong>通读 01–05，弄清深度学习与机器学习的边界、核心术语与前向反向传播的数学形式。产出：能用自己的话解释一次完整训练过程。</li>
+                <li><strong>理解结构：</strong>阅读 06–10，掌握神经元、层次结构与训练推理机制。产出：能画出一个基础网络的结构并标注各层作用。</li>
+                <li><strong>按任务选网络：</strong>先读 11 的总览，再按需要选择 12–20 中的分支，图像方向重点看 13，序列方向重点看 14–16，生成与图数据分别看 17、18。产出：能为一个具体任务说明选型理由。</li>
+                <li><strong>动手实现：</strong>结合 21 或 22 用框架复现一个小模型，随后按 23–28 依次调整优化器、激活函数、损失函数、正则化、归一化与超参数。产出：一份可复现的训练配置与实验记录。</li>
+                <li><strong>评估与落地：</strong>用 29 的指标与验证方法评估模型，再对照 30 的行业案例判断方案的现实边界。产出：一页结论，说明指标表现、已知风险与改进方向。</li>
+            </ol>
+        </section>
+
+        <section id="tips">
+            <h2><span class="section-num">10</span>学习建议</h2>
+            <p>这 30 份材料覆盖面较广，但深度不一。以下四点能让学习效率更高。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>先跑通再深挖</h3>
+                    <p>每学完一种网络，先用框架跑一个小数据集上的最小示例，再回到材料补理论。能跑通的代码会显著降低概念的记忆成本。</p>
+                </article>
+                <article class="card">
+                    <h3>把指标当作验收标准</h3>
+                    <p>训练前先确定评价指标与验证方式。没有指标约束的实验很难判断改动是否有效，也容易把偶然波动误认为改进。</p>
+                </article>
+                <article class="card">
+                    <h3>以专题方式查阅</h3>
+                    <p>不必强求一次读完。遇到具体问题（例如梯度消失、过拟合、调参无效）时，按编号回查 23–28 对应材料，效率通常高于顺序通读。</p>
+                </article>
+                <article class="card">
+                    <h3>对照案例校准预期</h3>
+                    <p>用 30 的行业案例校准对效果的预期：报告中的高准确率往往伴随特定的数据条件与评估口径，迁移到自己的场景前需重新验证。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="summary" class="summary">
+            <h2><span class="section-num">11</span>总结</h2>
+            <p>本系列以六个模块、30 份材料构成一条完整链路：基础理论给出概念与数学基础，算法与模型解释网络如何组成与学习，神经网络类型覆盖主流结构，框架与工具把结构变成代码，优化技术决定训练能否稳定收敛，评估与应用则回答模型是否有效、能用在何处。</p>
+            <ul class="styled">
+                <li><strong>建立理论基础：</strong>从基本概念和发展背景入手，深入到神经网络的结构、工作原理和各种类型，为后续学习奠定基础。</li>
+                <li><strong>掌握核心技术方法：</strong>学习常用算法、优化技术、正则化与归一化方法，了解如何设计和训练高效的深度学习模型。</li>
+                <li><strong>熟悉主流框架工具：</strong>通过 PyTorch 与 TensorFlow 的学习，掌握模型实现方法与工具使用技巧。</li>
+                <li><strong>了解实际应用场景：</strong>通过行业案例分析，了解深度学习在各领域的实际应用，为技术落地提供参考。</li>
+                <li><strong>培养实践能力：</strong>以理论学习与案例实践相结合的方式，形成将深度学习技术应用于实际问题的能力。</li>
+            </ul>
+            <div class="highlight">
+                <strong>思考提示：</strong>
+                <ul>
+                    <li>你的目标更偏向“能读懂论文”还是“能上线一个模型”？两种目标下，30 份材料的阅读顺序应如何调整？</li>
+                    <li>在六个模块中，哪一块最容易被跳过，却最可能在上线后暴露问题？</li>
+                    <li>如果只能保留三份材料作为团队入门材料，你会选哪三份，理由是什么？</li>
+                </ul>
+            </div>
+            <div class="highlight">
+                <strong>互动环节：</strong>您希望这套培训后续补充哪些内容，例如具体项目的完整复现、某类网络的结构演进，还是模型部署与监控？欢迎在评论区提出需求，我们会据此调整后续材料的组织方式。
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        AI技术专栏 · 深度学习系列 · 文档版本 V1.0
+    </footer>
+</body>
+</html>

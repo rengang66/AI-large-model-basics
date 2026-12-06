@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>朴素贝叶斯：探讨基于贝叶斯定理的概率分类模型</title>
+    <meta name="description" content="朴素贝叶斯是一种基于贝叶斯定理的概率分类模型，通过先验概率与条件概率计算后验概率，并选择概率最大的类别作为预测结果。本文梳理其理论基础、模型假设、常见变体、优缺点、特征工程与工程实践。">
+    <meta name="author" content="AI技术专栏">
+    <!-- V1.0：合并“深入分析”与正文重复内容，按“理论—模型—变体—特点—优缺点—应用—工程—改进—实践”重组 -->
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
+            --text: #1f2937;
+            --text-light: #4b5563;
+            --text-muted: #6b7280;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.75;
+            color: var(--text);
+            margin: 0;
+            padding: 0 20px 60px;
+            background-color: var(--bg);
+        }
+
+        /* 页面头部：标题与文档元信息 */
+        .page-header {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 0 28px;
+            text-align: center;
+        }
+
+        .article-title {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin: 0 0 12px;
+            color: #111827;
+        }
+
+        .article-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* 目录 */
+        .toc {
+            max-width: 860px;
+            margin: 0 auto 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 28px;
+        }
+
+        .toc-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin: 0 0 14px;
+            text-transform: uppercase;
+        }
+
+        .toc ol {
+            list-style: none;
+            counter-reset: toc;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 24px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toc li {
+            counter-increment: toc;
+        }
+
+        .toc a {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 6px 0;
+            color: var(--text-light);
+            text-decoration: none;
+            border-bottom: 1px dashed transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .toc a::before {
+            content: counter(toc, decimal-leading-zero);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .toc a:hover {
+            color: var(--primary-dark);
+            border-color: var(--border);
+        }
+
+        /* 正文容器 */
+        .article-content {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .article-content section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px 36px;
+            margin-bottom: 24px;
+        }
+
+        .article-content h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            color: var(--primary-dark);
+            margin: 0 0 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .article-content h3 {
+            font-size: 17px;
+            color: var(--text);
+            margin: 28px 0 12px;
+        }
+
+        .article-content section > h3:first-of-type {
+            margin-top: 0;
+        }
+
+        p {
+            margin: 0 0 14px;
+            text-align: justify;
+            color: var(--text-light);
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 高亮块 */
+        .highlight {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 0 8px 8px 0;
+            padding: 16px 20px;
+            margin: 18px 0 0;
+            color: #78350f;
+        }
+
+        .highlight p,
+        .highlight strong,
+        .highlight li {
+            color: #78350f;
+        }
+
+        .highlight p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        /* 通用列表 */
+        ul.styled {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+        }
+
+        ul.styled > li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ul.styled > li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.68em;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        ul.styled > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ul.styled strong {
+            color: var(--text);
+        }
+
+        /* 时间轴 */
+        .timeline {
+            list-style: none;
+            margin: 20px 0 0;
+            padding: 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--border) 100%);
+        }
+
+        .timeline li {
+            position: relative;
+            padding-left: 34px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        .timeline li:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline li::before {
+            content: '';
+            position: absolute;
+            left: 1px;
+            top: 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 3px solid var(--primary);
+        }
+
+        .timeline strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        /* 步骤列表 */
+        ol.steps {
+            counter-reset: step;
+            list-style: none;
+            margin: 18px 0 0;
+            padding: 0;
+        }
+
+        ol.steps > li {
+            counter-increment: step;
+            position: relative;
+            padding: 14px 18px 14px 58px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ol.steps > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ol.steps > li::before {
+            content: counter(step);
+            position: absolute;
+            left: 18px;
+            top: 14px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        ol.steps strong {
+            color: var(--text);
+        }
+
+        /* 并列卡片 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .card-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: var(--primary-dark);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 14.5px;
+        }
+
+        .card ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--text-light);
+            font-size: 14.5px;
+        }
+
+        .card li {
+            margin-bottom: 6px;
+        }
+
+        .card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .card.wide {
+            grid-column: 1 / -1;
+        }
+
+        /* 案例卡片 */
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .case-study {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .case-study h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #065f46;
+        }
+
+        .case-study ul {
+            margin: 0;
+            padding-left: 18px;
+            color: #134e4a;
+        }
+
+        .case-study li {
+            margin-bottom: 6px;
+            font-size: 14.5px;
+        }
+
+        .case-study li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 公式块 */
+        .formula {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            text-align: center;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 15.5px;
+            color: var(--text);
+            overflow-x: auto;
+        }
+
+        /* 对比表格 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            min-width: 520px;
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-light);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 参考资料 */
+        .reference ol {
+            margin: 14px 0 0;
+            padding-left: 20px;
+            color: var(--text-light);
+        }
+
+        .reference li {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .reference li:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1px solid #dbeafe;
+        }
+
+        .page-footer {
+            max-width: 860px;
+            margin: 8px auto 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .article-title {
+                font-size: 23px;
+            }
+
+            .toc ol,
+            .card-grid,
+            .card-grid.cols-3,
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toc,
+            .article-content section {
+                padding: 22px 20px;
+            }
+
+            .article-content h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <h1 class="article-title">朴素贝叶斯</h1>
+        <p class="article-meta">探讨基于贝叶斯定理的概率分类模型 · AI技术专栏 · 文档版本 V1.0</p>
+    </header>
+
+    <nav class="toc" aria-label="文章目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+            <li><a href="#intro">引言</a></li>
+            <li><a href="#history">历史背景</a></li>
+            <li><a href="#theorem">贝叶斯定理与核心概念</a></li>
+            <li><a href="#model">模型假设与工作原理</a></li>
+            <li><a href="#variants">常见变体</a></li>
+            <li><a href="#features">主要特点</a></li>
+            <li><a href="#pros-cons">优缺点与争议</a></li>
+            <li><a href="#applications">应用领域</a></li>
+            <li><a href="#engineering">特征工程</a></li>
+            <li><a href="#improvements">改进与最新进展</a></li>
+            <li><a href="#practice">实战案例</a></li>
+            <li><a href="#future">未来展望</a></li>
+            <li><a href="#summary">总结</a></li>
+            <li><a href="#references">参考资料</a></li>
+        </ol>
+    </nav>
+
+    <main class="article-content">
+        <section id="intro">
+            <h2><span class="section-num">01</span>引言</h2>
+            <p>朴素贝叶斯（Naive Bayes）是一种基于贝叶斯定理的概率分类方法，在机器学习领域应用广泛。它的核心思想是用已知数据集的概率分布，对未知数据进行分类预测。</p>
+            <p>它之所以被称为"朴素"，是因为它假设特征之间相互独立。这一简化假设大幅降低了模型的复杂度，使计算变得高效。分类器借助贝叶斯定理，结合训练数据计算各类别的后验概率，并选择概率最大的类别作为预测结果。</p>
+            <p>朴素贝叶斯因简洁与高效而备受青睐，不仅适用于文本分类、垃圾邮件过滤等传统场景，也在图像识别、生物信息学等领域展现出潜力。尽管"朴素"假设在现实中往往并不成立，但在许多任务上它仍能取得令人满意的效果。</p>
+            <div class="highlight">
+                <strong>核心思想：</strong>用先验概率乘以各特征的条件概率，得到样本属于每个类别的后验概率，取最大者作为预测类别。特征独立假设让这个乘积可以拆开逐项计算。
+            </div>
+        </section>
+
+        <section id="history">
+            <h2><span class="section-num">02</span>历史背景</h2>
+            <p>朴素贝叶斯的历史可追溯至 18 世纪，其理论基础是贝叶斯定理。该定理由英国牧师托马斯·贝叶斯（Thomas Bayes）在 1763 年提出，并在其去世后由朋友理查德·普莱斯（Richard Price）整理发表。它提供了一个根据新证据更新事件发生概率的框架。</p>
+            <p>贝叶斯定理在提出初期并未引起广泛关注，直至 19 世纪其重要性才逐渐被数学家和统计学家认识。进入 20 世纪，贝叶斯方法在统计学中得到了广泛应用，尤其体现在不确定性推理与决策分析上。</p>
+            <p>作为贝叶斯定理的具体应用，朴素贝叶斯分类模型最早在 20 世纪 50 年代被统计学家开始探索。到了 20 世纪末至 21 世纪初，随着机器学习的快速发展，它因简单、高效、易于实现而成为文本分类、垃圾邮件过滤、情感分析等领域的常用工具。Scikit-learn 等现代框架内置了朴素贝叶斯分类器，进一步推动了它在工业界与学术界的普及。</p>
+            <ol class="timeline">
+                <li><strong>1763年</strong>托马斯·贝叶斯提出贝叶斯定理，由普莱斯整理发表</li>
+                <li><strong>19世纪</strong>贝叶斯方法在统计学领域逐渐受到重视</li>
+                <li><strong>20世纪50年代</strong>朴素贝叶斯分类模型开始被系统探索</li>
+                <li><strong>20世纪末—21世纪初</strong>在文本分类、垃圾邮件过滤等领域广泛应用，主流框架提供内置实现</li>
+            </ol>
+        </section>
+
+        <section id="theorem">
+            <h2><span class="section-num">03</span>贝叶斯定理与核心概念</h2>
+            <p>理解朴素贝叶斯，需要先掌握四个基础概念：贝叶斯定理、先验概率、条件概率与后验概率。</p>
+            <h3>贝叶斯定理</h3>
+            <p>贝叶斯定理是概率论的核心原理之一，用于根据新证据更新事件发生的概率，其表达式为：</p>
+            <div class="formula">P(A|B) = P(B|A) · P(A) / P(B)</div>
+            <p>其中 P(A|B) 是在事件 B 发生的条件下事件 A 发生的后验概率；P(B|A) 是在 A 发生的条件下 B 发生的条件概率；P(A) 与 P(B) 分别是 A、B 的先验概率。</p>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>先验概率</h3>
+                    <p>在没有其他信息时事件发生的初始概率。分类问题中，某类别的先验概率就是该类别在总体数据中所占的比例。</p>
+                </article>
+                <article class="card">
+                    <h3>条件概率</h3>
+                    <p>在某一事件已发生的条件下，另一事件发生的概率。例如 P(B|A) 表示 A 发生的前提下 B 发生的概率。</p>
+                </article>
+                <article class="card">
+                    <h3>后验概率</h3>
+                    <p>已知某些信息后更新得到的事件概率。分类时用于判断给定特征条件下样本属于某一类别的可能性。</p>
+                </article>
+            </div>
+            <p>把这三个量代入定理，就得到分类决策的依据：先验概率刻画类别本身的比例，条件概率刻画"该类别的数据长什么样"，后验概率则是二者结合后的最终判断。</p>
+        </section>
+
+        <section id="model">
+            <h2><span class="section-num">04</span>模型假设与工作原理</h2>
+            <p>朴素贝叶斯的核心假设是特征条件独立性：在给定类别的条件下，各特征相互独立。由此，样本属于某类别的后验概率可以拆解为各类别先验概率与各特征条件概率的连乘。</p>
+            <div class="formula">P(c|x) ∝ P(c) · Πᵢ P(xᵢ|c)</div>
+            <p>由于分母 P(x) 对所有类别相同，比较后验概率时只需比较分子，这使得计算量大幅下降。虽然现实中特征之间往往存在关联，但这一简化在实践中仍常常奏效。</p>
+
+            <h3>训练与决策流程</h3>
+            <ol class="steps">
+                <li><strong>计算先验概率 P(c)：</strong>统计每个类别在训练集中出现的频率，作为该类别的先验概率。</li>
+                <li><strong>计算条件概率 P(xᵢ|c)：</strong>统计在给定类别下各特征出现的概率，通常用最大似然估计或贝叶斯估计获得。</li>
+                <li><strong>计算后验概率 P(c|x)：</strong>对新样本，用先验概率与各特征条件概率的乘积得到每个类别的后验概率。</li>
+                <li><strong>输出预测：</strong>选择后验概率最大的类别作为该样本的预测结果。</li>
+            </ol>
+            <div class="highlight">
+                <strong>关于零概率：</strong>若某个特征值在训练集中从未与某类别同时出现，连乘结果会直接归零。工程上通常用拉普拉斯平滑为每个计数加一个常数，避免整条后验概率被"一票否决"。
+            </div>
+        </section>
+
+        <section id="variants">
+            <h2><span class="section-num">05</span>常见变体</h2>
+            <p>特征类型不同，条件概率的建模方式也不同。工程中最常用的是以下三种变体。</p>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>高斯朴素贝叶斯</h3>
+                    <p>适用于连续型特征，假设每个特征在每个类别下服从正态分布，用类别内的均值与方差估计概率密度。</p>
+                    <div class="formula">P(xᵢ|c) = 1/√(2πσᵢc²) · exp(−(xᵢ−μᵢc)²/(2σᵢc²))</div>
+                </article>
+                <article class="card">
+                    <h3>多项式朴素贝叶斯</h3>
+                    <p>适用于离散计数特征，典型场景是文本的词频统计，以词出现次数为特征，按多项分布计算似然。</p>
+                </article>
+                <article class="card">
+                    <h3>伯努利朴素贝叶斯</h3>
+                    <p>适用于二值特征，只关心特征是否出现而非出现几次，适合短文本或存在性判断类的任务。</p>
+                </article>
+            </div>
+            <p>选择变体的关键，是判断特征本身属于连续值、计数值还是二值标记，而不是凭习惯直接套用默认实现。</p>
+        </section>
+
+        <section id="features">
+            <h2><span class="section-num">06</span>主要特点</h2>
+            <p>朴素贝叶斯的特点集中体现在计算方式与假设条件的取舍上。</p>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>简单且可解释</h3>
+                    <p>基于概率计算完成分类，数学原理直观，易于理解与实现，模型决策过程具有较高的可解释性，便于调试与优化。</p>
+                </article>
+                <article class="card">
+                    <h3>计算高效</h3>
+                    <p>训练与预测主要涉及概率的乘法与求和，计算复杂度低，能快速处理大规模数据，适合实时系统与资源受限环境。</p>
+                </article>
+                <article class="card">
+                    <h3>小样本可用</h3>
+                    <p>需要估计的参数数量少，在数据量有限时也能取得可用的分类效果，不易出现严重的过拟合。</p>
+                </article>
+                <article class="card">
+                    <h3>存储需求低</h3>
+                    <p>模型只需保存各类别的先验概率与各特征的条件概率，占用存储空间很小，便于部署在边缘或嵌入式环境中。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="pros-cons">
+            <h2><span class="section-num">07</span>优缺点与争议</h2>
+            <p>朴素贝叶斯的优势与争议几乎同源：用独立性假设换取计算效率。理解每个批评点的具体影响与应对方式，才能用得其所。</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>争议点</th>
+                            <th>具体影响</th>
+                            <th>应对思路</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>特征独立性假设不成立</td>
+                            <td>特征强相关时预测精度下降。例如垃圾邮件分类中"免费"与"中奖"常同时出现，实测包含"免费"的邮件中有 80% 也含"中奖"，模型会重复计算这部分证据</td>
+                            <td>采用集成方法（Bagging、Boosting）提高鲁棒性，或引入树状贝叶斯网络刻画依赖关系</td>
+                        </tr>
+                        <tr>
+                            <td>对输入表达形式敏感</td>
+                            <td>性能高度依赖特征的选择与表示方式，表征不佳会直接拖累分类效果</td>
+                            <td>加强特征工程，或用 Word2Vec、BERT 等深度表征替代手工特征</td>
+                        </tr>
+                        <tr>
+                            <td>连续特征处理受限</td>
+                            <td>需假设特征服从特定分布（如高斯分布），实际数据未必满足</td>
+                            <td>改用核密度估计等非参数方法更灵活地刻画分布</td>
+                        </tr>
+                        <tr>
+                            <td>对异常值敏感</td>
+                            <td>概率依赖频率统计，异常值会扭曲分布；数据量小时单个异常值即可能显著偏移预测</td>
+                            <td>预处理阶段做异常检测与截尾，并保证类别内样本量充足</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="highlight">
+                <strong>结论：</strong>优势是简单、高效、小样本可用、存储开销低；局限是独立假设、表达敏感与连续特征建模。实际使用时，前者决定了它适合做快速基线，后者决定了它需要配套特征工程。
+            </div>
+        </section>
+
+        <section id="applications">
+            <h2><span class="section-num">08</span>应用领域</h2>
+            <p>朴素贝叶斯在"特征维度高、样本量较大、需要快速响应"的任务中表现尤为突出。</p>
+            <div class="case-grid">
+                <article class="case-study">
+                    <h3>文本分类</h3>
+                    <ul>
+                        <li>分析文本中的词汇特征对文档分类</li>
+                        <li>典型场景：新闻分类，按内容归入体育、财经、科技等类别</li>
+                        <li>优势：处理高维稀疏特征时效率与准确性兼具</li>
+                    </ul>
+                </article>
+                <article class="case-study">
+                    <h3>垃圾邮件过滤</h3>
+                    <ul>
+                        <li>分析邮件中的关键词与短语，计算属于垃圾邮件或正常邮件的概率</li>
+                        <li>优势：能快速学习并适应新的垃圾邮件特征</li>
+                        <li>价值：有效提升邮件系统的安全性</li>
+                    </ul>
+                </article>
+                <article class="case-study">
+                    <h3>医疗诊断</h3>
+                    <ul>
+                        <li>分析症状、体征与实验室检查结果，预测患病概率</li>
+                        <li>典型场景：依据乳腺影像特征判断病变可能性</li>
+                        <li>特点：假设条件虽简化，实际诊断准确率仍较高</li>
+                    </ul>
+                </article>
+                <article class="case-study">
+                    <h3>其他方向</h3>
+                    <ul>
+                        <li><strong>情感分析：</strong>判别产品评论、社交媒体帖子的情感倾向</li>
+                        <li><strong>推荐系统：</strong>基于用户历史行为与偏好推荐内容</li>
+                        <li><strong>欺诈检测：</strong>识别金融交易中的异常行为</li>
+                        <li><strong>生物信息学：</strong>基因序列分类与蛋白质功能预测</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="engineering">
+            <h2><span class="section-num">09</span>特征工程</h2>
+            <p>朴素贝叶斯的性能高度依赖特征质量。完整链路通常从数据预处理开始，经特征提取与特征选择，最后进入模型训练与预测。以文本任务为例，主要包括三个环节。</p>
+            <h3>文本预处理</h3>
+            <ul class="styled">
+                <li><strong>分词：</strong>将文本切分为词或短语，例如"朴素贝叶斯分类器"切分为"朴素""贝叶斯""分类器"。</li>
+                <li><strong>去除停用词：</strong>过滤"的""是""在"等无区分度的常见词。</li>
+                <li><strong>词干提取与词形还原：</strong>把词汇归并到基本形式，如把"running"还原为"run"。</li>
+            </ul>
+            <h3>特征提取</h3>
+            <ul class="styled">
+                <li><strong>词频（TF）：</strong>统计词汇在文档中出现的次数，如"贝叶斯"出现 5 次则 TF 为 5。</li>
+                <li><strong>逆文档频率（IDF）：</strong>衡量词汇在文档集合中的稀有程度，如"贝叶斯"在 1000 篇文档中出现 50 次，则 IDF = log(1000/50)。</li>
+                <li><strong>TF-IDF：</strong>两者相乘衡量词汇重要性，上例中为 5 × log(1000/50)。</li>
+            </ul>
+            <h3>特征选择</h3>
+            <ul class="styled">
+                <li><strong>信息增益：</strong>衡量特征对分类结果提供的信息量，如"免费"在垃圾邮件分类中的信息增益为 0.3。</li>
+                <li><strong>卡方检验：</strong>检测特征与类别是否独立，如"中奖"与"垃圾邮件"的卡方值为 15。</li>
+                <li><strong>互信息：</strong>衡量特征与类别的相关性，如"免费"与"垃圾邮件"的互信息为 0.2。</li>
+            </ul>
+            <h3>完整流程示例：新闻分类器</h3>
+            <ol class="steps">
+                <li><strong>文本预处理：</strong>对标题与正文分词（如"人工智能在医疗领域的应用"切分为"人工智能""在""医疗""领域""的""应用"），去除"在""的"等停用词，再做词形还原。</li>
+                <li><strong>特征提取：</strong>计算每个词汇的 TF-IDF 值，例如"人工智能"的 TF 为 10、IDF 为 2，则 TF-IDF 为 20。</li>
+                <li><strong>特征选择：</strong>按信息增益挑选前 1000 个最相关的词汇作为特征，"人工智能"的信息增益为 0.5，被成功选中。</li>
+            </ol>
+        </section>
+
+        <section id="improvements">
+            <h2><span class="section-num">10</span>改进与最新进展</h2>
+            <p>针对独立性假设与表达敏感性，近年来的改进主要集中在三个方向。</p>
+            <h3>集成方法</h3>
+            <ul class="styled">
+                <li><strong>Bagging：</strong>组合多个朴素贝叶斯的预测结果提升稳定性，如用 10 个分类器做 Bagging，取多数共识作为输出。</li>
+                <li><strong>Boosting：</strong>加权组合多个分类器提升准确性，如用 AdaBoost 逐步调整各分类器权重，得到更准确的预测。</li>
+            </ul>
+            <h3>参数调整</h3>
+            <ul class="styled">
+                <li><strong>平滑技术：</strong>如拉普拉斯平滑，计算概率时对每个计数加 1，避免零概率问题。</li>
+                <li><strong>超参数优化：</strong>用网格搜索或贝叶斯优化寻找最优平滑参数，例如网格搜索得到最优平滑值为 0.1。</li>
+            </ul>
+            <h3>与深度学习结合</h3>
+            <ul class="styled">
+                <li><strong>深度特征提取：</strong>用 CNN、RNN 等模型提取特征后再输入朴素贝叶斯，例如用 BERT 提取文本向量作为分类器输入。</li>
+                <li><strong>混合模型：</strong>将朴素贝叶斯与其他算法融合，以缓解独立性假设带来的偏差。</li>
+            </ul>
+            <div class="highlight">
+                <strong>小结：</strong>深入的特征工程配合恰当的模型选择，能让朴素贝叶斯在多数任务上保持高效且实用的表现；集成方法与参数调整则是在此基础上进一步提升效果的常规手段。
+            </div>
+        </section>
+
+        <section id="practice">
+            <h2><span class="section-num">11</span>实战案例</h2>
+            <p>鸢尾花数据集是经典的分类数据集，包含三个类别的鸢尾花，共 150 条记录，字段为 SepalLength、SepalWidth、PetalLength、PetalWidth 与 target。下面以多项式朴素贝叶斯为例完成一次完整的分类训练与预测。</p>
+            <ol class="steps">
+                <li><strong>导入数据：</strong>进入析易数据分析平台（http://data.easyaier.com/sci/index），在"数据与报告"中选择上传本地数据文件。</li>
+                <li><strong>打开分类功能：</strong>在机器学习模块中多分类算法，选择"多项式朴素贝叶斯"。</li>
+                <li><strong>设置自变量：</strong>选择 SepalLength、SepalWidth、PetalLength、PetalWidth 四个特征列。</li>
+                <li><strong>设置因变量：</strong>选择 target 作为类别标签。</li>
+                <li><strong>训练模型：</strong>点击"训练模型"按钮，开始拟合并查看训练结果。</li>
+                <li><strong>进行预测：</strong>进入"预测"页面，输入新的鸢尾花测量数据，点击"预测"得到类别结果。</li>
+            </ol>
+            <div class="highlight">
+                <strong>结果解读：</strong>预测输出的是三个类别的后验概率比较结果，而非单纯的标签——查看各类别概率差值，可以判断该样本的分类置信度高低。
+            </div>
+        </section>
+
+        <section id="future">
+            <h2><span class="section-num">12</span>未来展望</h2>
+            <h3>改进模型假设</h3>
+            <p>独立性假设在现实中难以完全满足，因此引入更复杂的依赖关系模型（如树状贝叶斯网络、马尔可夫链）是重要方向；同时，探索更有效的特征选择与权重分配方法，可减轻假设带来的影响。</p>
+            <h3>扩展应用边界</h3>
+            <p>朴素贝叶斯在文本分类与垃圾邮件过滤中已相当成熟，但在图像识别、语音处理等复杂任务中仍处于起步阶段。结合深度学习挖掘其在多模态数据分类中的潜力，或与其他算法融合形成混合模型，都是可预期的方向。</p>
+            <div class="highlight">
+                <strong>趋势判断：</strong>朴素贝叶斯的未来价值，更多体现在作为轻量、可解释的基线模型与更强特征提取器之间的衔接环节，而非单独挑战复杂模型。
+            </div>
+        </section>
+
+        <section id="summary" class="summary">
+            <h2><span class="section-num">13</span>总结</h2>
+            <p>朴素贝叶斯是一种基于贝叶斯定理的概率分类模型：用先验概率与特征条件概率的乘积得到后验概率，取后验概率最大的类别作为预测结果。特征条件独立假设让原本高维的联合概率计算变为逐项相乘，这是它高效的根本原因。</p>
+            <p>它的优点是算法简单、易于实现、计算与存储开销低、在小数据集上表现良好；局限是独立性假设往往不成立、对特征表达形式敏感、连续特征需假定分布、对异常值较敏感。围绕这些局限，特征工程、集成方法、平滑与参数调优以及深度表征的结合，构成了它的常用改进路径。</p>
+            <div class="highlight">
+                <strong>思考提示：</strong>如果两个特征高度相关（例如"免费"与"中奖"），独立性假设会让模型重复计算同一份证据，结果会偏向哪一边？你会如何在特征层面消解这个问题？
+            </div>
+            <div class="highlight">
+                <strong>互动环节：</strong>取一份短文本数据集，分别用多项式与伯努利朴素贝叶斯训练，比较两者在同一验证集上的准确率，并分析差异是否来自特征表示方式。
+            </div>
+        </section>
+
+        <section id="references" class="reference">
+            <h2><span class="section-num">14</span>参考资料</h2>
+            <p>以下文献与资源覆盖了从理论基础到工程实践的不同层次，可按需选用。</p>
+            <h3>学术文献</h3>
+            <ol>
+                <li>Christopher M. Bishop.《Pattern Recognition and Machine Learning》——详细介绍贝叶斯分类的基本原理及其在模式识别中的应用，是机器学习领域的经典之作。</li>
+                <li>Kevin P. Murphy.《Machine Learning: A Probabilistic Perspective》——系统阐述朴素贝叶斯分类器的数学基础与实现方法，适合有一定数学基础的读者。</li>
+                <li>Harry Zhang.《The Naive Bayes Classifier》——深入分析朴素贝叶斯分类器的假设条件与性能特点，并提供大量实验数据支持。</li>
+            </ol>
+            <h3>书籍</h3>
+            <ol>
+                <li>Jiawei Han, Micheline Kamber, Jian Pei.《Data Mining: Concepts and Techniques》——专设章节讨论朴素贝叶斯分类，并结合实际数据挖掘案例讲解。</li>
+                <li>Ethem Alpaydin.《Introduction to Machine Learning》——以通俗易懂的方式介绍朴素贝叶斯的基本概念与应用场景。</li>
+            </ol>
+            <h3>在线资源</h3>
+            <ol>
+                <li>Coursera 课程《Machine Learning》（斯坦福大学 Andrew Ng 主讲）——包含朴素贝叶斯分类器的详细讲解与编程实践。</li>
+                <li>Scikit-learn 官方文档——提供朴素贝叶斯分类器的 Python 实现示例与参数调优指南，适合动手参考。</li>
+                <li>Wikipedia 词条 "Naive Bayes classifier"——汇集定义、原理、算法步骤及相关研究文献，适合快速了解全局。</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="page-footer">AI技术专栏 · 机器学习系列 · 文档版本 V1.0</footer>
+</body>
+</html>

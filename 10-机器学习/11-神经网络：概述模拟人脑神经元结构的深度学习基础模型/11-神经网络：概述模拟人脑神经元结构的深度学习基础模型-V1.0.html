@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>神经网络：概述模拟人脑神经元结构的深度学习基础模型</title>
+    <meta name="description" content="神经网络是一种模拟人脑神经元结构的计算模型，通过训练和学习实现对输入数据的分类、预测和识别。本文介绍其基本组成、工作原理、类型、训练过程、应用场景与最新进展。">
+    <meta name="author" content="AI技术专栏">
+    <!-- V1.0：合并重复的“摘要/引言”与两处“基本组成/构成”，按“组成—原理—类型—训练—应用—进展”重组 -->
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
+            --text: #1f2937;
+            --text-light: #4b5563;
+            --text-muted: #6b7280;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.75;
+            color: var(--text);
+            margin: 0;
+            padding: 0 20px 60px;
+            background-color: var(--bg);
+        }
+
+        /* 页面头部：标题与文档元信息 */
+        .page-header {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 0 28px;
+            text-align: center;
+        }
+
+        .article-title {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin: 0 0 12px;
+            color: #111827;
+        }
+
+        .article-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* 目录 */
+        .toc {
+            max-width: 860px;
+            margin: 0 auto 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px 28px;
+        }
+
+        .toc-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin: 0 0 14px;
+            text-transform: uppercase;
+        }
+
+        .toc ol {
+            list-style: none;
+            counter-reset: toc;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 24px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toc li {
+            counter-increment: toc;
+        }
+
+        .toc a {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 6px 0;
+            color: var(--text-light);
+            text-decoration: none;
+            border-bottom: 1px dashed transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .toc a::before {
+            content: counter(toc, decimal-leading-zero);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .toc a:hover {
+            color: var(--primary-dark);
+            border-color: var(--border);
+        }
+
+        /* 正文容器 */
+        .article-content {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .article-content section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px 36px;
+            margin-bottom: 24px;
+        }
+
+        .article-content h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            color: var(--primary-dark);
+            margin: 0 0 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .article-content h3 {
+            font-size: 17px;
+            color: var(--text);
+            margin: 28px 0 12px;
+        }
+
+        .article-content section > h3:first-of-type {
+            margin-top: 0;
+        }
+
+        p {
+            margin: 0 0 14px;
+            text-align: justify;
+            color: var(--text-light);
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 高亮块 */
+        .highlight {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 0 8px 8px 0;
+            padding: 16px 20px;
+            margin: 18px 0 0;
+            color: #78350f;
+        }
+
+        .highlight p,
+        .highlight strong,
+        .highlight li {
+            color: #78350f;
+        }
+
+        .highlight p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight ul,
+        .highlight ol {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        /* 通用列表 */
+        ul.styled,
+        ol.styled {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+        }
+
+        ul.styled > li,
+        ol.styled > li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ul.styled > li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.68em;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        ol.styled {
+            counter-reset: item;
+        }
+
+        ol.styled > li {
+            counter-increment: item;
+            padding-left: 26px;
+        }
+
+        ol.styled > li::before {
+            content: counter(item);
+            position: absolute;
+            left: 0;
+            top: 0.1em;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        ul.styled > li:last-child,
+        ol.styled > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ul.styled strong,
+        ol.styled strong {
+            color: var(--text);
+        }
+
+        /* 时间轴 */
+        .timeline {
+            list-style: none;
+            margin: 20px 0 0;
+            padding: 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--border) 100%);
+        }
+
+        .timeline li {
+            position: relative;
+            padding-left: 34px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        .timeline li:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline li::before {
+            content: '';
+            position: absolute;
+            left: 1px;
+            top: 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 3px solid var(--primary);
+        }
+
+        .timeline strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        /* 步骤列表 */
+        ol.steps {
+            counter-reset: step;
+            list-style: none;
+            margin: 18px 0 0;
+            padding: 0;
+        }
+
+        ol.steps > li {
+            counter-increment: step;
+            position: relative;
+            padding: 14px 18px 14px 58px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        ol.steps > li:last-child {
+            margin-bottom: 0;
+        }
+
+        ol.steps > li::before {
+            content: counter(step);
+            position: absolute;
+            left: 18px;
+            top: 14px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        ol.steps strong {
+            color: var(--text);
+        }
+
+        /* 并列卡片 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .card-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: var(--primary-dark);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 14.5px;
+        }
+
+        .card.wide {
+            grid-column: 1 / -1;
+        }
+
+        /* 案例卡片 */
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .case-study {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .case-study h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #065f46;
+        }
+
+        .case-study p,
+        .case-study ul {
+            margin: 0;
+            color: #134e4a;
+        }
+
+        .case-study ul {
+            padding-left: 18px;
+        }
+
+        .case-study li {
+            margin-bottom: 6px;
+            font-size: 14.5px;
+        }
+
+        .case-study li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 结构示意图 */
+        .diagram {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin: 18px 0;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Andale Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text);
+            white-space: pre;
+        }
+
+        .diagram-caption {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 14px;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1px solid #dbeafe;
+        }
+
+        .page-footer {
+            max-width: 860px;
+            margin: 8px auto 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .article-title {
+                font-size: 23px;
+            }
+
+            .toc ol,
+            .card-grid,
+            .card-grid.cols-3,
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toc,
+            .article-content section {
+                padding: 22px 20px;
+            }
+
+            .article-content h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <h1 class="article-title">神经网络</h1>
+        <p class="article-meta">概述模拟人脑神经元结构的深度学习基础模型 · AI技术专栏 · 文档版本 V1.0</p>
+    </header>
+
+    <nav class="toc" aria-label="文章目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+            <li><a href="#intro">引言</a></li>
+            <li><a href="#history">历史背景</a></li>
+            <li><a href="#structure">基本组成</a></li>
+            <li><a href="#principle">工作原理</a></li>
+            <li><a href="#types">类型与优缺点</a></li>
+            <li><a href="#training">训练过程</a></li>
+            <li><a href="#applications">应用场景</a></li>
+            <li><a href="#progress">深度学习与最新进展</a></li>
+            <li><a href="#summary">总结</a></li>
+        </ol>
+    </nav>
+
+    <main class="article-content">
+        <section id="intro">
+            <h2><span class="section-num">01</span>引言</h2>
+            <p>在人工智能领域，神经网络是一种模拟人脑神经元结构的计算模型，通过训练和学习，能够实现对输入数据的分类、预测和识别等功能。它由大量相互连接的简单计算单元组成，通过调整连接强度从数据中自动提取规律，是当前深度学习的技术基础。</p>
+            <div class="highlight">
+                <strong>内容概览：</strong>本文将围绕神经网络的<strong>基本组成</strong>（神经元、层、权重与偏置、激活函数）、<strong>工作原理</strong>（前向传播、损失计算、反向传播）、<strong>主要类型与优缺点</strong>、<strong>训练过程</strong>以及<strong>应用场景</strong>与最新进展逐步展开，帮助读者建立完整的知识框架。
+            </div>
+        </section>
+
+        <section id="history">
+            <h2><span class="section-num">02</span>历史背景</h2>
+            <p>神经网络的发展经历了多个阶段，从最初的感知器模型到现代的深度学习网络，其间既有突破也有低谷。</p>
+            <ol class="timeline">
+                <li><strong>1943年 · 数学神经元</strong>McCulloch 和 Pitts 提出第一个数学神经元模型，为后续研究提供形式化基础</li>
+                <li><strong>1958年 · 感知器</strong>Frank Rosenblatt 发明感知器，成为首个可训练的神经网络</li>
+                <li><strong>1969年 · 研究低谷</strong>Minsky 和 Papert 指出单层感知器的局限性，神经网络研究进入低谷</li>
+                <li><strong>1986年 · 反向传播</strong>Rumelhart 等人提出反向传播算法，解决多层网络的训练问题</li>
+                <li><strong>1989年 · 卷积网络</strong>LeCun 等人将卷积神经网络应用于手写数字识别</li>
+                <li><strong>2006年 · 深度学习开启</strong>Hinton 提出深度信念网络，开启深度学习时代</li>
+                <li><strong>2012年 · AlexNet</strong>在 ImageNet 竞赛中取得突破性成绩，证明深度学习的潜力</li>
+                <li><strong>2014年 · GAN</strong>生成对抗网络被提出，开创生成模型的新方向</li>
+                <li><strong>2017年 · Transformer</strong>新架构被提出，推动自然语言处理领域革命</li>
+            </ol>
+            <div class="highlight">
+                <strong>关键进展：</strong>Donald Hebb 的 Hebb 学习规则和20世纪80年代的反向传播算法，是推动神经网络发展的两个关键节点——前者解释了连接强度如何随经验调整，后者让多层网络的参数优化成为可能。
+            </div>
+        </section>
+
+        <section id="structure">
+            <h2><span class="section-num">03</span>基本组成</h2>
+            <p>神经网络主要由神经元、层、权重与偏置、激活函数四类要素构成。</p>
+
+            <h3>神经元</h3>
+            <p>神经元（Neuron）是基本的计算单元，类似生物神经元：它接收输入信号，执行加权求和，再通过激活函数产生输出。</p>
+
+            <h3>层（Layer）</h3>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>输入层</h3>
+                    <p>接收输入数据，节点数等于输入特征数量。</p>
+                </article>
+                <article class="card">
+                    <h3>隐藏层</h3>
+                    <p>位于输入层与输出层之间，负责特征抽取。可以有多层，从而形成深度网络。</p>
+                </article>
+                <article class="card">
+                    <h3>输出层</h3>
+                    <p>产生最终输出，节点数通常与任务相关（例如分类问题中与类别数相同）。</p>
+                </article>
+            </div>
+
+            <h3>权重与偏置</h3>
+            <p>权重与偏置是连接各层神经元的参数，代表每个输入信号的重要性：权重决定信息传递的强度，偏置调整激活阈值。两者都通过训练不断调整以降低误差。</p>
+
+            <h3>激活函数</h3>
+            <p>激活函数引入非线性特性，使神经网络能够学习非线性关系。常见的激活函数包括：</p>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>ReLU</h3>
+                    <p>引入非线性，缓解梯度消失问题，是深层网络的常用选择。</p>
+                </article>
+                <article class="card">
+                    <h3>Sigmoid</h3>
+                    <p>输出范围 0 到 1，适用于二分类任务的概率输出。</p>
+                </article>
+                <article class="card">
+                    <h3>Tanh</h3>
+                    <p>输出范围 −1 到 1，取值以零为中心，常用于多分类场景的中间层。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="principle">
+            <h2><span class="section-num">04</span>工作原理</h2>
+            <p>神经网络的工作原理可以概括为“前向传播—损失计算—反向传播”的循环过程。</p>
+            <ol class="steps">
+                <li><strong>前向传播（Forward Propagation）：</strong>输入数据通过神经网络，从输入层经过隐藏层到输出层；每个神经元将其输入信号加权并通过激活函数传递至下一层。</li>
+                <li><strong>损失计算（Loss Calculation）：</strong>输出层生成的结果与真实标签（ground truth）进行比较，计算损失值，常用损失函数有均方误差和交叉熵。</li>
+                <li><strong>反向传播（Backward Propagation）：</strong>根据损失结果，通过链式法则计算损失相对于每个权重的梯度，并据此更新权重。</li>
+            </ol>
+
+            <h3>网络结构示意</h3>
+            <p class="diagram-caption">下图展示一个三层网络的连接方式：每层内部包含多个神经元，层与层之间通过带权重的连接传递信号。</p>
+            <div class="diagram">输入层       隐藏层       输出层
+  O           O           O
+  |           |           |
+  O ------> O ------> O
+  |           |           |
+  O           O           O
+
+- 权重和偏置：连接线标注权重（w），神经元内标注偏置（b）。
+- 激活函数：隐藏层和输出层旁标注（如 ReLU、Sigmoid）。</div>
+            <div class="highlight">
+                <strong>直觉理解：</strong>前向传播是“做出预测”，损失计算是“衡量差距”，反向传播是“按责任分摊差距并修正参数”。三者循环往复，模型的预测能力便逐步提升。
+            </div>
+        </section>
+
+        <section id="types">
+            <h2><span class="section-num">05</span>类型与优缺点</h2>
+            <p>不同类型的网络结构针对不同的数据形态而设计，其优缺点也由此决定。</p>
+
+            <h3>主要网络类型</h3>
+            <div class="card-grid">
+                <article class="card">
+                    <h3>前馈神经网络</h3>
+                    <p><strong>优点：</strong>结构简单，适用于模式识别。<br><strong>缺点：</strong>无法处理序列数据。</p>
+                </article>
+                <article class="card">
+                    <h3>循环神经网络（RNN）</h3>
+                    <p><strong>优点：</strong>能够处理序列数据。<br><strong>缺点：</strong>易受梯度消失问题影响。</p>
+                </article>
+                <article class="card">
+                    <h3>卷积神经网络（CNN）</h3>
+                    <p><strong>优点：</strong>擅长图像识别，可自动学习局部特征。<br><strong>缺点：</strong>参数量大，计算复杂。</p>
+                </article>
+                <article class="card">
+                    <h3>生成对抗网络（GAN）</h3>
+                    <p><strong>优点：</strong>能够生成逼真的数据。<br><strong>缺点：</strong>训练过程不稳定。</p>
+                </article>
+            </div>
+
+            <h3>典型模型谱系</h3>
+            <ul class="styled">
+                <li><strong>感知器模型：</strong>最早期的神经网络模型，由输入层和输出层两层神经元组成。</li>
+                <li><strong>Adaline 模型：</strong>一种连续取值的自适应线性神经元网络模型，可用于自适应系统。</li>
+                <li><strong>多层感知器模型：</strong>感知器模型的扩展，通过增加隐藏层提高模型的表达能力。</li>
+                <li><strong>卷积神经网络模型：</strong>专门用于处理具有类似网格结构数据的深度学习模型，如图像。</li>
+                <li><strong>循环神经网络：</strong>适合处理序列数据的模型，如时间序列数据或自然语言文本。</li>
+            </ul>
+        </section>
+
+        <section id="training">
+            <h2><span class="section-num">06</span>训练过程</h2>
+            <p>神经网络的训练是一个从数据准备到迭代优化的完整闭环，主要包括以下五个步骤。</p>
+            <ol class="steps">
+                <li><strong>数据预处理：</strong>对输入数据进行清洗、归一化等操作，保证数据质量与尺度一致。</li>
+                <li><strong>模型构建：</strong>根据任务需求选择合适的网络类型，并设置层数、每层节点数等结构参数。</li>
+                <li><strong>模型训练：</strong>使用训练数据，通过前向传播和反向传播不断调整权重和偏置。</li>
+                <li><strong>模型评估：</strong>使用测试数据评估模型，计算准确率、召回率等指标。</li>
+                <li><strong>模型优化：</strong>根据评估结果调整网络结构、学习率等参数，迭代提升性能。</li>
+            </ol>
+        </section>
+
+        <section id="applications">
+            <h2><span class="section-num">07</span>应用场景</h2>
+            <p>神经网络在许多领域都有广泛的应用，以下是五个主要方向与三个代表性实例。</p>
+
+            <h3>主要应用方向</h3>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>计算机视觉</h3>
+                    <p>图像分类、目标检测、图像分割等。</p>
+                </article>
+                <article class="card">
+                    <h3>自然语言处理</h3>
+                    <p>文本分类、机器翻译、情感分析等。</p>
+                </article>
+                <article class="card">
+                    <h3>语音识别</h3>
+                    <p>语音转文字、说话人识别等。</p>
+                </article>
+                <article class="card">
+                    <h3>推荐系统</h3>
+                    <p>个性化推荐、广告推送等。</p>
+                </article>
+                <article class="card">
+                    <h3>游戏 AI</h3>
+                    <p>游戏角色行为决策、游戏环境模拟等。</p>
+                </article>
+                <article class="card">
+                    <h3>跨领域融合</h3>
+                    <p>与医疗、金融、工业等领域结合，形成行业专用模型。</p>
+                </article>
+            </div>
+
+            <h3>代表性实例</h3>
+            <div class="case-grid">
+                <article class="case-study">
+                    <h3>图像识别</h3>
+                    <p>ResNet 在 ImageNet 竞赛中表现优异，展示了深层残差结构对分类精度的提升。</p>
+                </article>
+                <article class="case-study">
+                    <h3>自然语言处理</h3>
+                    <p>BERT 在语言理解类任务中表现出色，验证了预训练加微调范式的有效性。</p>
+                </article>
+                <article class="case-study">
+                    <h3>医疗诊断</h3>
+                    <p>CNN 被用于辅助诊断肺癌，通过医学影像特征学习支持早期筛查。</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="progress">
+            <h2><span class="section-num">08</span>深度学习与最新进展</h2>
+            <p>深度学习是神经网络在多层级结构上的延伸：它使用多层神经网络学习数据的深层表示，并在图像、语音、自然语言处理等领域取得显著成果，如 AlphaGo。在此之上，三个方向代表了近年的研究热点。</p>
+            <div class="card-grid cols-3">
+                <article class="card">
+                    <h3>神经架构搜索（NAS）</h3>
+                    <p>让算法自动搜索网络结构。典型案例是 Google 的 NASNet 自动设计出高效网络结构，减少人工设计成本。</p>
+                </article>
+                <article class="card">
+                    <h3>元学习（Meta-Learning）</h3>
+                    <p>让模型“学会学习”。典型案例是 MAML 模型，能够用少量样本快速适应新任务。</p>
+                </article>
+                <article class="card">
+                    <h3>联邦学习（Federated Learning）</h3>
+                    <p>在数据不出本地的前提下协同训练。典型案例是 Google 的 FedAvg 算法，在保护数据隐私的同时完成模型聚合。</p>
+                </article>
+            </div>
+            <div class="highlight">
+                <strong>趋势判断：</strong>自动化（NAS）解决“结构怎么设计”，元学习解决“如何快速适应新任务”，联邦学习解决“数据不能共享时如何训练”。三者共同指向更少人工干预、更强适应性、更重视隐私的方向。
+            </div>
+        </section>
+
+        <section id="summary" class="summary">
+            <h2><span class="section-num">09</span>总结</h2>
+            <p>神经网络是一种强大的计算模型，通过模拟人脑神经元结构，能够实现对输入数据的分类、预测和识别等功能。它以神经元、层、权重偏置与激活函数为基本组成，依靠前向传播与反向传播完成参数学习，并在计算机视觉、自然语言处理、语音识别等领域广泛应用。</p>
+            <p>随着深度学习技术的不断发展，神经网络在各个领域的应用也越来越广泛；技术创新如 NAS、元学习和联邦学习，正推动其进一步发展，为人工智能提供重要技术支持。</p>
+            <div class="highlight">
+                <strong>思考题：</strong>
+                <ul>
+                    <li>如何选择合适的激活函数以提高模型性能？</li>
+                    <li>深层网络中梯度消失与梯度爆炸的成因是什么，有哪些有效缓解手段？</li>
+                    <li>在数据隐私受限的场景下，联邦学习相比集中式训练有哪些代价与收益？</li>
+                </ul>
+            </div>
+            <div class="highlight">
+                <strong>互动环节：</strong>您在学习或项目中使用过哪类神经网络？在训练调参、结构设计或数据处理中遇到过哪些问题？欢迎在评论区分享，我们可以一起讨论。
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        AI技术专栏 · 机器学习系列 · 文档版本 V1.0
+    </footer>
+</body>
+</html>
